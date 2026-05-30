@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#101820" />
+    <title>GuardianGrid</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css?v=5" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">GuardianGrid</p>
+          <h1 id="screen-title">Trip Safety</h1>
+        </div>
+        <button class="icon-button alert" id="sos-button" aria-label="Trigger SOS">
+          <span>SOS</span>
+        </button>
+      </header>
+
+      <main class="screen-stack">
+        <section class="screen active" id="screen-trip" aria-labelledby="trip-title">
+          <div class="trip-status">
+            <div>
+              <p class="label">Current Safety</p>
+              <strong id="safety-score">82</strong>
+              <span id="zone-label">Safer route</span>
+            </div>
+            <div>
+              <p class="label">ETA</p>
+              <strong id="eta">18 min</strong>
+              <span id="confidence">91% confidence</span>
+            </div>
+          </div>
+
+          <div class="map-panel" aria-label="Simulated city safety map">
+            <div class="heat-zone unsafe"></div>
+            <div class="heat-zone moderate"></div>
+            <div class="heat-zone safe"></div>
+            <svg class="route-map" viewBox="0 0 420 360" role="img" aria-label="Selected route path">
+              <path class="street" d="M30 295 C80 230 116 250 168 196 S260 130 320 85 S380 70 400 42" />
+              <path class="street minor" d="M40 80 C120 92 150 148 220 150 S325 132 390 182" />
+              <path class="street minor" d="M72 328 C130 285 204 306 250 250 S310 210 390 228" />
+              <path id="active-route-path" class="active-route" d="M32 300 C105 252 125 240 172 198 S270 132 330 82 S382 66 400 44" />
+              <circle class="pin origin" cx="32" cy="300" r="9" />
+              <circle id="destination-pin" class="pin destination" cx="400" cy="44" r="10" />
+            </svg>
+            <div class="map-chip origin-chip">You</div>
+            <div class="map-chip destination-chip" id="destination-chip">City Library</div>
+          </div>
+
+          <div class="field-row">
+            <label for="destination-select">Destination</label>
+            <select id="destination-select">
+              <option>City Library</option>
+              <option>Metro Station</option>
+              <option>Night Market</option>
+              <option>College Hostel</option>
+            </select>
+          </div>
+
+          <div class="route-tabs" role="tablist" aria-label="Route choices">
+            <button class="route-tab" data-route="fastest">Fastest</button>
+            <button class="route-tab active" data-route="safest">Safest</button>
+            <button class="route-tab" data-route="lit">Most-Lit</button>
+          </div>
+
+          <div class="insight-panel">
+            <div>
+              <p class="label">Risk Copilot</p>
+              <h2 id="copilot-title">Recommended safer route</h2>
+            </div>
+            <p id="copilot-copy">
+              This path stays closer to open transit and brighter corridors while avoiding the recent report cluster.
+            </p>
+            <div class="signal-list" id="signal-list"></div>
+          </div>
+
+          <div class="safe-place-list" id="safe-place-list"></div>
+        </section>
+
+        <section class="screen" id="screen-guardian" aria-labelledby="guardian-title">
+          <div class="mode-card">
+            <div>
+              <p class="label">Live Trip Sharing</p>
+              <h2 id="guardian-title">Guardian Mode</h2>
+            </div>
+            <button id="guardian-toggle" class="primary-button">Start Sharing</button>
+          </div>
+          <div class="contact-list" id="contact-list"></div>
+          <form id="contact-form" class="inline-form">
+            <input id="contact-name" autocomplete="off" placeholder="Add contact name" />
+            <button type="submit">Add</button>
+          </form>
+          <div class="listener-panel">
+            <div class="listener-header">
+              <div>
+                <p class="label">Hands-Free SOS</p>
+                <h2>Voice and Scream Detection</h2>
+              </div>
+              <span class="status-pill" id="listener-status">Off</span>
+            </div>
+            <div class="listener-controls">
+              <label>Distress phrase
+                <input id="distress-phrase" value="guardian sos" autocomplete="off" />
+              </label>
+              <button class="primary-button" id="listener-toggle" type="button">Start Listening</button>
+            </div>
+            <p class="listener-note" id="listener-note">Live mode uses the microphone. Say the phrase or make a sustained loud distress sound after allowing permission.</p>
+            <div class="meter" aria-label="Scream detection loudness">
+              <span id="sound-meter"></span>
+            </div>
+            <dl class="listener-readout">
+              <div><dt>Voice</dt><dd id="voice-readout">Waiting for permission</dd></div>
+              <div><dt>Scream</dt><dd id="scream-readout">Mic inactive</dd></div>
+              <div><dt>Offline</dt><dd id="offline-readout">Ready</dd></div>
+            </dl>
+            <div class="quick-tests">
+              <button class="secondary-button" id="simulate-phrase" type="button">Calibrate Phrase</button>
+              <button class="secondary-button" id="simulate-scream" type="button">Calibrate Scream</button>
+            </div>
+          </div>
+          <div class="dispatch-card">
+            <p class="label">Dispatch Packet</p>
+            <dl>
+              <div><dt>Location</dt><dd>Live GPS simulation</dd></div>
+              <div><dt>Route</dt><dd id="dispatch-route">Safest to City Library</dd></div>
+              <div><dt>Risk</dt><dd id="dispatch-risk">18 / 100</dd></div>
+              <div><dt>Recipients</dt><dd id="dispatch-recipients">2 selected</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-report" aria-labelledby="report-title">
+          <div class="mode-card">
+            <div>
+              <p class="label">Community Signal</p>
+              <h2 id="report-title">Anonymous Report</h2>
+            </div>
+          </div>
+          <form id="report-form" class="report-form">
+            <label>Area
+              <input id="report-area" placeholder="e.g. Market back lane" required />
+            </label>
+            <label>Concern
+              <select id="report-type">
+                <option>Poor lighting</option>
+                <option>Harassment</option>
+                <option>Isolated street</option>
+                <option>Suspicious activity</option>
+              </select>
+            </label>
+            <label>Severity
+              <input id="report-severity" type="range" min="1" max="5" value="3" />
+            </label>
+            <button class="primary-button" type="submit">Submit anonymously</button>
+          </form>
+
+          <div class="review-panel">
+            <p class="label">End-Trip Review</p>
+            <div class="review-grid" id="review-grid"></div>
+            <button class="secondary-button" id="submit-review">Save Review</button>
+            <p id="review-result">No review submitted yet.</p>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-feed" aria-labelledby="feed-title">
+          <div class="mode-card">
+            <div>
+              <p class="label">Live Intelligence</p>
+              <h2 id="feed-title">Safety Feed</h2>
+            </div>
+            <button class="secondary-button" id="voice-sos">Live Listener</button>
+          </div>
+          <div class="offline-card">
+            <div>
+              <p class="label">Offline Mode</p>
+              <strong id="network-status">Checking</strong>
+            </div>
+            <span id="offline-queue">0 queued SOS packets</span>
+          </div>
+          <button class="ghost-button" id="volume-sos">Simulate Volume Down x3</button>
+          <ol class="feed-list" id="feed-list"></ol>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Primary">
+        <button class="nav-item active" data-screen="trip" aria-label="Trip">
+          <span>+</span><small>Trip</small>
+        </button>
+        <button class="nav-item" data-screen="guardian" aria-label="Guardian">
+          <span>G</span><small>Guardian</small>
+        </button>
+        <button class="nav-item" data-screen="report" aria-label="Report">
+          <span>!</span><small>Report</small>
+        </button>
+        <button class="nav-item" data-screen="feed" aria-label="Feed">
+          <span>=</span><small>Feed</small>
+        </button>
+      </nav>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js?v=5"></script>
+  </body>
+</html>
